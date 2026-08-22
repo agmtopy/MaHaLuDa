@@ -1,0 +1,1 @@
+{"type":"config","name":"Minimize MaHaLuDa runtime memory","metricName":"rss_mb","metricUnit":"MB","bestDirection":"lower"}

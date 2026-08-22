@@ -1,0 +1,39 @@
+hotkey:
+  key: ctrl+shift+a
+  enabled: false
+git:
+  repo_path: "/tmp/test_repo"
+  target_folder: "screenshots"
+  branch: "master"
+  auto_pull: false
+github:
+  username: "test"
+  repo_name: "test"
+naming:
+  format: '%Y-%m-%d_%H-%M-%S'
+  prefix: ''
+  suffix: ''
+  extension: .png
+image:
+  format: PNG
+  quality: 95
+  optimize: true
+ui:
+  show_preview: false
+  preview_max_width: 800
+  preview_max_height: 600
+  confirm_before_upload: false
+  auto_copy: false
+  show_notification: false
+  notification_duration: 3000
+  minimize_to_tray: false
+  start_minimized: false
+  show_main_window_on_start: false
+  headless:
+    confirm_after_capture: false
+    confirm_before_upload: false
+    use_native_dialog: false
+logging:
+  level: INFO
+  rotation: "10 MB"
+  retention: "7 days"

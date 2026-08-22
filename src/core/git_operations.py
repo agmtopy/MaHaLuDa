@@ -1,10 +1,48 @@
 """Git操作模块"""
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
 from typing import Optional
 from loguru import logger
+
+
+# 在 PATH 缺失时，按常见安装位置兜底查找 git.exe
+_GIT_CANDIDATE_DIRS = [
+    r"C:\Program Files\Git\cmd",
+    r"C:\Program Files\Git\bin",
+    r"C:\Program Files (x86)\Git\cmd",
+    r"C:\Program Files (x86)\Git\bin",
+    r"C:\Users\agmto\scoop\apps\git\current\cmd",
+    r"C:\Users\agmto\scoop\apps\git\current\bin",
+    r"C:\ProgramData\chocolatey\bin",
+]
+_GIT_CANDIDATE_EXES = ["git.exe", "git.cmd", "git"]
+
+
+def _resolve_git_executable() -> str:
+    """
+    解析可用的 git 可执行文件路径。
+
+    优先使用 PATH 中的 `git`；若找不到，则遍历常见安装目录兜底。
+    返回可直接传给 subprocess 的路径（或回退为 'git'）。
+    """
+    found = shutil.which("git")
+    if found:
+        return found
+
+    for d in _GIT_CANDIDATE_DIRS:
+        if not os.path.isdir(d):
+            continue
+        for name in _GIT_CANDIDATE_EXES:
+            candidate = os.path.join(d, name)
+            if os.path.isfile(candidate):
+                logger.warning(f"PATH 中未找到 git，使用兜底路径: {candidate}")
+                return candidate
+
+    logger.error("在所有常见位置均未找到 git 可执行文件，请确认 Git 已安装")
+    return "git"  # 最后回退，让原生报错提示更清晰
 
 
 class GitOperations:
@@ -18,6 +56,9 @@ class GitOperations:
             repo_path: Git仓库路径
         """
         self.repo_path = Path(repo_path)
+        self.git_exe = _resolve_git_executable()
+        # git 可执行文件所在目录，注入子进程 PATH 以保证其内部依赖（凭据助手等）可解析
+        self._git_exe_dir = os.path.dirname(self.git_exe) if os.path.isabs(self.git_exe) else None
         self._branch_cache: Optional[str] = None
 
     def _get_current_branch_cached(self) -> str:
@@ -69,7 +110,7 @@ class GitOperations:
         Returns:
             subprocess.CompletedProcess: 命令执行结果
         """
-        cmd = ['git'] + args
+        cmd = [self.git_exe] + args
         logger.debug(f"执行git命令: {' '.join(cmd)}")
 
         # Windows下隐藏控制台窗口
@@ -81,6 +122,11 @@ class GitOperations:
             startupinfo.wShowWindow = subprocess.SW_HIDE
             creationflags = subprocess.CREATE_NO_WINDOW
 
+        # 将 git 所在目录加入子进程 PATH，避免 PATH 缺失时 git 内部命令找不到依赖
+        child_env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+        if self._git_exe_dir and self._git_exe_dir not in child_env.get("PATH", ""):
+            child_env["PATH"] = f"{self._git_exe_dir};{child_env.get('PATH', '')}"
+
         def _run_once() -> subprocess.CompletedProcess:
             return subprocess.run(
                 cmd,
@@ -90,11 +136,7 @@ class GitOperations:
                 check=False,
                 startupinfo=startupinfo,
                 creationflags=creationflags,
-                env={
-                    **os.environ,
-                    # 避免 git 在某些场景弹出凭据/编辑器导致卡死
-                    "GIT_TERMINAL_PROMPT": "0",
-                },
+                env=child_env,
             )
 
         result = _run_once()
