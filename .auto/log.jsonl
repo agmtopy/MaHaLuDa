@@ -1,1 +1,2 @@
 {"type":"config","name":"Minimize MaHaLuDa runtime memory","metricName":"rss_mb","metricUnit":"MB","bestDirection":"lower"}
+{"run":1,"commit":"baaeb22","metric":28.38,"metrics":{"import_time_ms":283},"status":"keep","description":"Baseline measurement: current memory usage before optimization","timestamp":1787364477012,"segment":0,"confidence":null,"asi":{"hypothesis":"baseline","rss_mb":28.38,"import_time_ms":283,"notes":"System python3 with all modules pre-imported at module level. Heavy modules keyboard, PIL, loguru all loaded at startup."}}

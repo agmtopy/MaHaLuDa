@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
-import yaml
 from loguru import logger
 
 
@@ -144,6 +143,7 @@ class Config:
 
     @classmethod
     def _load_yaml_dict(cls, path: Path) -> Optional[dict]:
+        import yaml
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
@@ -254,6 +254,7 @@ class Config:
             data = self.to_dict()
 
             # 写入文件
+            import yaml
             with open(config_path, 'w', encoding='utf-8') as f:
                 yaml.dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
 

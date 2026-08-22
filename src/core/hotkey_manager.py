@@ -2,7 +2,6 @@
 import time
 import threading
 from typing import Callable, Optional
-import keyboard
 from loguru import logger
 
 from src.core.config_manager import HotkeyConfig
@@ -33,6 +32,7 @@ class HotkeyManager:
 
     def register(self) -> bool:
         """注册全局热键"""
+        import keyboard
         if not self.config.enabled:
             logger.info(f"热键未启用: {self.config.key}")
             return False
@@ -58,6 +58,7 @@ class HotkeyManager:
 
     def unregister(self) -> None:
         """注销热键"""
+        import keyboard
         if not self.is_registered:
             return
 
@@ -107,6 +108,7 @@ class HotkeyManager:
     @staticmethod
     def check_hotkey_available(hotkey: str) -> bool:
         """检查热键是否可用"""
+        import keyboard
         try:
             keyboard.add_hotkey(hotkey, lambda: None)
             try:

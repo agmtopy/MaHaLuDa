@@ -1,7 +1,12 @@
 """图像处理模块"""
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Optional
-from PIL import Image
+from typing import Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PIL import Image
+
 from loguru import logger
 
 from src.core.config_manager import ImageConfig
@@ -22,6 +27,7 @@ class ImageProcessor:
         Returns:
             Image.Image: 处理后的图像
         """
+        from PIL import Image
         try:
             # 根据配置的格式进行转换
             target_format = config.format.upper()
@@ -68,6 +74,7 @@ class ImageProcessor:
         Returns:
             Image.Image: 缩放后的图像
         """
+        from PIL import Image
         try:
             width, height = image.size
 

@@ -17,9 +17,7 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-import keyboard
 from loguru import logger
-from PIL import Image, ImageGrab
 
 from src.core.config_manager import Config
 from src.core.git_operations import GitOperations
@@ -52,6 +50,7 @@ TRAY_ICON_LENS_X_END = 46
 
 
 def _grab_clipboard_image(timeout_s: float, poll_interval_s: float = CLIPBOARD_POLL_INTERVAL_S) -> Optional[Image.Image]:
+    from PIL import Image, ImageGrab
     deadline = time.time() + timeout_s
     consecutive_failures = 0
     while time.time() < deadline:
@@ -229,6 +228,7 @@ class HeadlessMaHaLuDa:
             # 触发系统截图 UI（等同 Win+Shift+S）
             logger.info("触发系统截图（Win+Shift+S），请完成选区…")
             try:
+                import keyboard
                 keyboard.send(SYSTEM_SCREENSHOT_HOTKEY)
             except Exception as e:
                 logger.error(f"无法触发系统截图快捷键: {e}")
