@@ -1,9 +1,10 @@
 """配置管理模块"""
+from __future__ import annotations
+
 import os
 import sys
 from pathlib import Path
 from dataclasses import dataclass, field
-from typing import Optional
 from src.utils.light_logger import logger
 
 

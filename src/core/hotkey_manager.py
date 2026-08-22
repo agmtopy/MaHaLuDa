@@ -1,7 +1,8 @@
 ﻿"""全局热键管理模块 (Headless 版本)。"""
+from __future__ import annotations
+
 import time
 import threading
-from typing import Callable, Optional
 from src.utils.light_logger import logger
 
 from src.core.config_manager import HotkeyConfig

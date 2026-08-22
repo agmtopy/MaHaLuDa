@@ -11,14 +11,6 @@ from __future__ import annotations
 
 from src.utils.light_logger import logger
 
-from src.core.config_manager import Config
-from src.core.hotkey_manager import HotkeyManager
-from src.utils.clipboard import copy_to_clipboard
-from src.utils.logger import setup_logger
-from src.utils.naming import ensure_unique_filename, generate_filename, get_full_path
-from src.utils.dialogs import confirm_yes_no, confirm_yes_no_cancel
-from src.utils.file_utils import format_file_size, safe_delete
-
 
 # 常量定义
 CLIPBOARD_POLL_TIMEOUT_S = 30.0  # 等待用户完成截图的最大时间

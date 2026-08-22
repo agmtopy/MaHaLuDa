@@ -11,12 +11,6 @@
 from __future__ import annotations
 
 import logging
-import logging.handlers
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from pathlib import Path
-    from typing import Optional, TextIO
 
 
 # loguru 格式占位符 -> logging 格式占位符 映射
@@ -110,9 +104,10 @@ class _LoggerWrapper:
             file_path.parent.mkdir(parents=True, exist_ok=True)
 
             if rotation:
+                from logging import handlers as logging_handlers
                 # 解析 rotation 大小
                 max_bytes = self._parse_size(rotation)
-                handler: logging.Handler = logging.handlers.RotatingFileHandler(
+                handler: logging.Handler = logging_handlers.RotatingFileHandler(
                     file_path,
                     maxBytes=max_bytes,
                     backupCount=5,
