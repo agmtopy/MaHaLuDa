@@ -7,7 +7,7 @@ import sys
 from enum import IntEnum
 from typing import Optional, Callable
 
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 class MB_RESULT(IntEnum):

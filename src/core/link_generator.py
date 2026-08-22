@@ -2,7 +2,7 @@
 import html as html_mod
 import urllib.parse
 from typing import Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 from .config_manager import GitHubConfig
 

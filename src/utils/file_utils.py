@@ -1,7 +1,7 @@
 """文件操作工具"""
 from pathlib import Path
 from typing import Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 def ensure_dir(dir_path: Path) -> bool:

@@ -5,7 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 from typing import Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 # 在 PATH 缺失时，按常见安装位置兜底查找 git.exe

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 @dataclass

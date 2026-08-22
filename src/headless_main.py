@@ -17,12 +17,9 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-from loguru import logger
+from src.utils.light_logger import logger
 
 from src.core.config_manager import Config
-from src.core.git_operations import GitOperations
-from src.core.image_processor import ImageProcessor
-from src.core.link_generator import LinkGenerator
 from src.core.hotkey_manager import HotkeyManager
 from src.utils.clipboard import copy_to_clipboard
 from src.utils.logger import setup_logger
@@ -239,6 +236,11 @@ class HeadlessMaHaLuDa:
             if img is None:
                 logger.error("超时：未从剪贴板获取到截图（可能取消了截图或剪贴板被拦截）")
                 return
+
+            # 按需导入重型模块
+            from src.core.git_operations import GitOperations
+            from src.core.image_processor import ImageProcessor
+            from src.core.link_generator import LinkGenerator
 
             try:
                 # 确认点1：截图后确认

@@ -2,7 +2,7 @@
 import time
 import threading
 from typing import Callable, Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 from src.core.config_manager import HotkeyConfig
 

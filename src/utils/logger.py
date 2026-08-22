@@ -1,7 +1,7 @@
 """日志管理模块"""
 import sys
 from pathlib import Path
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB", retention: str = "7 days"):
@@ -17,13 +17,12 @@ def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB"
     # 移除默认处理器
     logger.remove()
 
-    # 添加控制台输出（彩色）- 仅在有控制台时添加
+    # 添加控制台输出 - 仅在有控制台时添加
     if sys.stdout is not None:
         logger.add(
             sys.stdout,
             level=log_level,
             format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
-            colorize=True
         )
 
     # 添加文件输出
@@ -33,7 +32,6 @@ def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB"
         level=log_level,
         format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
         rotation=rotation,
-        retention=retention,
         encoding="utf-8"
     )
 

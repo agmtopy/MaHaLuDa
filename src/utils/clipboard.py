@@ -1,6 +1,5 @@
 """剪贴板操作模块"""
-import pyperclip
-from loguru import logger
+from src.utils.light_logger import logger
 
 
 def copy_to_clipboard(text: str) -> bool:
@@ -13,6 +12,7 @@ def copy_to_clipboard(text: str) -> bool:
     Returns:
         bool: 是否成功
     """
+    import pyperclip
     try:
         pyperclip.copy(text)
         logger.debug(f"已复制到剪贴板: {text[:50]}...")
@@ -30,6 +30,7 @@ def get_from_clipboard() -> str:
     Returns:
         str: 剪贴板中的文本，失败返回空字符串
     """
+    import pyperclip
     try:
         text = pyperclip.paste()
         return text

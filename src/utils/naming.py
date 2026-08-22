@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
-from loguru import logger
+from src.utils.light_logger import logger
 
 from src.core.config_manager import NamingConfig
 

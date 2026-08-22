@@ -7,7 +7,7 @@ from typing import Optional, TYPE_CHECKING
 if TYPE_CHECKING:
     from PIL import Image
 
-from loguru import logger
+from src.utils.light_logger import logger
 
 from src.core.config_manager import ImageConfig
 
