@@ -13,16 +13,6 @@ from __future__ import annotations
 import logging
 
 
-# loguru 格式占位符 -> logging 格式占位符 映射
-_FORMAT_MAP = {
-    "time": "%(asctime)s",
-    "level": "%(levelname)s",
-    "name": "%(name)s",
-    "function": "%(funcName)s",
-    "line": "%(line)d",
-    "message": "%(message)s",
-}
-
 # 预编译的格式转换：将 loguru 格式字符串转为 logging 格式
 def _convert_format(loguru_fmt: str) -> str:
     """将 loguru 格式字符串转换为 logging 格式字符串。"""

@@ -1,11 +1,8 @@
 """配置管理模块"""
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
 from dataclasses import dataclass, field
-from src.utils.light_logger import logger
+from src.utils.mini_logger import logger
 
 
 @dataclass
@@ -94,6 +91,8 @@ class Config:
     @classmethod
     def get_config_dir(cls) -> Path:
         """获取配置文件目录"""
+        import os
+        from pathlib import Path
         # Windows: %LOCALAPPDATA%/MaHaLuDa
         if os.name == 'nt':
             local_app_data = os.getenv('LOCALAPPDATA', '')
@@ -122,6 +121,8 @@ class Config:
         1) 打包后：exe 同级的 config/config.yaml
         2) 源码运行：项目根目录的 config/config.yaml
         """
+        import sys
+        from pathlib import Path
         # PyInstaller one-dir/one-file：sys.executable 指向 exe
         exe_dir = Path(sys.executable).resolve().parent
         for candidate in (
@@ -416,6 +417,7 @@ class Config:
         Returns:
             tuple[bool, list[str]]: (是否有效, 错误消息列表)
         """
+        from pathlib import Path
         errors = []
 
         # 检查必填字段

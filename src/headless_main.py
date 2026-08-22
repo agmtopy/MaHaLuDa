@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from src.utils.light_logger import logger
+from src.utils.mini_logger import logger
 
 
 # 常量定义

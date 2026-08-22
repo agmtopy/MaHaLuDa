@@ -1,5 +1,5 @@
 """剪贴板操作模块"""
-from src.utils.light_logger import logger
+from src.utils.mini_logger import logger
 
 
 def copy_to_clipboard(text: str) -> bool:

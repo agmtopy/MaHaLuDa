@@ -4,7 +4,7 @@ from mss.base import MSSBase
 from PIL import Image
 from pathlib import Path
 from typing import Optional
-from src.utils.light_logger import logger
+from src.utils.mini_logger import logger
 
 
 class ScreenshotCapture:

@@ -1,7 +1,7 @@
 """日志管理模块"""
-import sys
-from pathlib import Path
-from src.utils.light_logger import logger
+from __future__ import annotations
+
+from src.utils.mini_logger import logger
 
 
 def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB", retention: str = "7 days"):
@@ -14,6 +14,8 @@ def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB"
         rotation: 日志轮转大小
         retention: 日志保留时间
     """
+    import sys
+    from pathlib import Path
     # 移除默认处理器
     logger.remove()
 

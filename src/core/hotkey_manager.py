@@ -1,9 +1,7 @@
 ﻿"""全局热键管理模块 (Headless 版本)。"""
 from __future__ import annotations
 
-import time
-import threading
-from src.utils.light_logger import logger
+from src.utils.mini_logger import logger
 
 from src.core.config_manager import HotkeyConfig
 
@@ -89,6 +87,8 @@ class HotkeyManager:
 
     def _on_hotkey_pressed(self) -> None:
         """热键触发回调"""
+        import time
+        import threading
         now = time.time()
         if now - self._last_triggered < self.DEBOUNCE_INTERVAL_S:
             logger.debug(f"热键防抖：忽略过快触发")
