@@ -9,7 +9,6 @@ import os
 import sys
 import time
 import threading
-from pathlib import Path
 
 
 # Log level constants
@@ -32,14 +31,39 @@ _NAME_TO_LEVEL = {v: k for k, v in _LEVEL_NAMES.items()}
 
 def _convert_format(loguru_fmt: str) -> str:
     """Convert loguru format string to a simple template with placeholders."""
-    import re
+    # Use simple string operations instead of regex to avoid importing 're'
     fmt = loguru_fmt
-    fmt = re.sub(r"\{time(?::[^}]+)?\}", "{time}", fmt)
-    fmt = re.sub(r"\{level(?::[^}]+)?\}", "{level}", fmt)
-    fmt = re.sub(r"\{name(?::[^}]+)?\}", "{name}", fmt)
-    fmt = re.sub(r"\{function(?::[^}]+)?\}", "{function}", fmt)
-    fmt = re.sub(r"\{line(?::[^}]+)?\}", "{line}", fmt)
-    fmt = re.sub(r"\{message(?::[^}]+)?\}", "{message}", fmt)
+    # Replace {time:...} with {time}
+    while "{time:" in fmt:
+        start = fmt.index("{time:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{time}" + fmt[end + 1:]
+    fmt = fmt.replace("{time}", "{time}")
+    # Replace {level:...} with {level}
+    while "{level:" in fmt:
+        start = fmt.index("{level:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{level}" + fmt[end + 1:]
+    # Replace {name:...} with {name}
+    while "{name:" in fmt:
+        start = fmt.index("{name:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{name}" + fmt[end + 1:]
+    # Replace {function:...} with {function}
+    while "{function:" in fmt:
+        start = fmt.index("{function:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{function}" + fmt[end + 1:]
+    # Replace {line:...} with {line}
+    while "{line:" in fmt:
+        start = fmt.index("{line:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{line}" + fmt[end + 1:]
+    # Replace {message:...} with {message}
+    while "{message:" in fmt:
+        start = fmt.index("{message:")
+        end = fmt.index("}", start)
+        fmt = fmt[:start] + "{message}" + fmt[end + 1:]
     return fmt
 
 
@@ -170,6 +194,7 @@ class _Logger:
         fmt_template = _convert_format(format)
 
         with self._lock:
+            from pathlib import Path
             if isinstance(sink, (str, Path)):
                 file_path = Path(sink)
                 max_bytes = self._parse_size(rotation) if rotation else 10 * 1024 * 1024
@@ -188,12 +213,24 @@ class _Logger:
 
     @staticmethod
     def _parse_size(size_str: str) -> int:
-        import re
-        match = re.match(r"(\d+)\s*(KB|MB|GB)?", size_str, re.IGNORECASE)
-        if not match:
+        # Parse size string like "10 MB" without using regex
+        size_str = size_str.strip()
+        # Split into number and unit
+        parts = size_str.split()
+        if len(parts) >= 2:
+            try:
+                num = int(parts[0])
+                unit = parts[1].upper()
+            except ValueError:
+                return 10 * 1024 * 1024
+        elif len(parts) == 1:
+            try:
+                num = int(parts[0])
+                unit = "MB"
+            except ValueError:
+                return 10 * 1024 * 1024
+        else:
             return 10 * 1024 * 1024
-        num = int(match.group(1))
-        unit = (match.group(2) or "MB").upper()
         multipliers = {"KB": 1024, "MB": 1024 ** 2, "GB": 1024 ** 3}
         return num * multipliers.get(unit, 1)
 

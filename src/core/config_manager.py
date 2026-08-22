@@ -1,95 +1,152 @@
 """配置管理模块"""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from src.utils.mini_logger import logger
 
 
-@dataclass
 class HotkeyConfig:
     """热键配置"""
-    key: str = "ctrl+shift+a"
-    enabled: bool = True
+    __slots__ = ('key', 'enabled')
+
+    def __init__(self, key: str = "ctrl+shift+a", enabled: bool = True):
+        self.key = key
+        self.enabled = enabled
+
+    def __repr__(self):
+        return f"HotkeyConfig(key={self.key!r}, enabled={self.enabled!r})"
 
 
-@dataclass
 class GitConfig:
     """Git配置"""
-    repo_path: str = ""
-    target_folder: str = "screenshots"
-    branch: str = "main"
-    auto_pull: bool = False
+    __slots__ = ('repo_path', 'target_folder', 'branch', 'auto_pull')
+
+    def __init__(self, repo_path: str = "", target_folder: str = "screenshots",
+                 branch: str = "main", auto_pull: bool = False):
+        self.repo_path = repo_path
+        self.target_folder = target_folder
+        self.branch = branch
+        self.auto_pull = auto_pull
+
+    def __repr__(self):
+        return (f"GitConfig(repo_path={self.repo_path!r}, "
+                f"target_folder={self.target_folder!r}, "
+                f"branch={self.branch!r}, auto_pull={self.auto_pull!r})")
 
 
-@dataclass
 class GitHubConfig:
     """GitHub配置"""
-    username: str = ""
-    repo_name: str = ""
+    __slots__ = ('username', 'repo_name')
+
+    def __init__(self, username: str = "", repo_name: str = ""):
+        self.username = username
+        self.repo_name = repo_name
+
+    def __repr__(self):
+        return f"GitHubConfig(username={self.username!r}, repo_name={self.repo_name!r})"
 
 
-@dataclass
 class NamingConfig:
     """命名配置"""
-    format: str = "%Y-%m-%d_%H-%M-%S"
-    prefix: str = ""
-    suffix: str = ""
-    extension: str = ".png"
+    __slots__ = ('format', 'prefix', 'suffix', 'extension')
+
+    def __init__(self, format: str = "%Y-%m-%d_%H-%M-%S", prefix: str = "",
+                 suffix: str = "", extension: str = ".png"):
+        self.format = format
+        self.prefix = prefix
+        self.suffix = suffix
+        self.extension = extension
+
+    def __repr__(self):
+        return (f"NamingConfig(format={self.format!r}, prefix={self.prefix!r}, "
+                f"suffix={self.suffix!r}, extension={self.extension!r})")
 
 
-@dataclass
 class ImageConfig:
     """图片配置"""
-    format: str = "PNG"
-    quality: int = 95
-    optimize: bool = True
+    __slots__ = ('format', 'quality', 'optimize')
+
+    def __init__(self, format: str = "PNG", quality: int = 95, optimize: bool = True):
+        self.format = format
+        self.quality = quality
+        self.optimize = optimize
+
+    def __repr__(self):
+        return f"ImageConfig(format={self.format!r}, quality={self.quality!r}, optimize={self.optimize!r})"
 
 
-@dataclass
 class HeadlessUIConfig:
     """Headless 版本专用 UI 配置"""
-    confirm_after_capture: bool = True  # 截图后确认
-    confirm_before_upload: bool = True  # 上传前确认
-    use_native_dialog: bool = True  # 使用 Windows 原生对话框
+    __slots__ = ('confirm_after_capture', 'confirm_before_upload', 'use_native_dialog')
+
+    def __init__(self, confirm_after_capture: bool = True, confirm_before_upload: bool = True,
+                 use_native_dialog: bool = True):
+        self.confirm_after_capture = confirm_after_capture
+        self.confirm_before_upload = confirm_before_upload
+        self.use_native_dialog = use_native_dialog
+
+    def __repr__(self):
+        return (f"HeadlessUIConfig(confirm_after_capture={self.confirm_after_capture!r}, "
+                f"confirm_before_upload={self.confirm_before_upload!r}, "
+                f"use_native_dialog={self.use_native_dialog!r})")
 
 
-@dataclass
 class UIConfig:
     """界面配置"""
-    show_preview: bool = True
-    preview_max_width: int = 800
-    preview_max_height: int = 600
-    confirm_before_upload: bool = True
-    auto_copy: bool = True
-    show_notification: bool = True
-    notification_duration: int = 3000
-    minimize_to_tray: bool = True  # 关闭主窗口时最小化到托盘
-    start_minimized: bool = False
-    show_main_window_on_start: bool = True  # 启动时显示主窗口
-    headless: HeadlessUIConfig = field(default_factory=HeadlessUIConfig)
+    __slots__ = ('show_preview', 'preview_max_width', 'preview_max_height',
+                 'confirm_before_upload', 'auto_copy', 'show_notification',
+                 'notification_duration', 'minimize_to_tray', 'start_minimized',
+                 'show_main_window_on_start', 'headless')
+
+    def __init__(self, show_preview: bool = True, preview_max_width: int = 800,
+                 preview_max_height: int = 600, confirm_before_upload: bool = True,
+                 auto_copy: bool = True, show_notification: bool = True,
+                 notification_duration: int = 3000, minimize_to_tray: bool = True,
+                 start_minimized: bool = False, show_main_window_on_start: bool = True,
+                 headless: HeadlessUIConfig | None = None):
+        self.show_preview = show_preview
+        self.preview_max_width = preview_max_width
+        self.preview_max_height = preview_max_height
+        self.confirm_before_upload = confirm_before_upload
+        self.auto_copy = auto_copy
+        self.show_notification = show_notification
+        self.notification_duration = notification_duration
+        self.minimize_to_tray = minimize_to_tray
+        self.start_minimized = start_minimized
+        self.show_main_window_on_start = show_main_window_on_start
+        self.headless = headless if headless is not None else HeadlessUIConfig()
+
+    def __repr__(self):
+        return f"UIConfig(...)"  # abbreviated
 
 
-@dataclass
 class LoggingConfig:
     """日志配置"""
-    level: str = "INFO"
-    rotation: str = "10 MB"
-    retention: str = "7 days"
+    __slots__ = ('level', 'rotation', 'retention')
+
+    def __init__(self, level: str = "INFO", rotation: str = "10 MB", retention: str = "7 days"):
+        self.level = level
+        self.rotation = rotation
+        self.retention = retention
+
+    def __repr__(self):
+        return f"LoggingConfig(level={self.level!r}, rotation={self.rotation!r}, retention={self.retention!r})"
 
 
-@dataclass
 class Config:
     """应用配置"""
-    hotkey: HotkeyConfig = field(default_factory=HotkeyConfig)
-    git: GitConfig = field(default_factory=GitConfig)
-    github: GitHubConfig = field(default_factory=GitHubConfig)
-    naming: NamingConfig = field(default_factory=NamingConfig)
-    image: ImageConfig = field(default_factory=ImageConfig)
-    ui: UIConfig = field(default_factory=UIConfig)
-    logging: LoggingConfig = field(default_factory=LoggingConfig)
+    __slots__ = ('hotkey', 'git', 'github', 'naming', 'image', 'ui', 'logging')
+
+    def __init__(self):
+        self.hotkey = HotkeyConfig()
+        self.git = GitConfig()
+        self.github = GitHubConfig()
+        self.naming = NamingConfig()
+        self.image = ImageConfig()
+        self.ui = UIConfig()
+        self.logging = LoggingConfig()
 
     @classmethod
-    def get_config_dir(cls) -> Path:
+    def get_config_dir(cls):
         """获取配置文件目录"""
         import os
         from pathlib import Path
@@ -103,17 +160,17 @@ class Config:
         return Path.home() / ".mahaluda"
 
     @classmethod
-    def get_config_file(cls) -> Path:
+    def get_config_file(cls):
         """获取配置文件路径"""
         return cls.get_config_dir() / "config.yaml"
 
     @classmethod
-    def get_log_dir(cls) -> Path:
+    def get_log_dir(cls):
         """获取日志目录"""
         return cls.get_config_dir() / "logs"
 
     @classmethod
-    def get_template_config_file(cls) -> Optional[Path]:
+    def get_template_config_file(cls):
         """
         获取配置模板文件路径（优先用于首次启动时生成本地配置）
 
@@ -144,8 +201,9 @@ class Config:
         return None
 
     @classmethod
-    def _load_yaml_dict(cls, path: Path) -> Optional[dict]:
+    def _load_yaml_dict(cls, path):
         import yaml
+        from pathlib import Path
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
@@ -175,7 +233,7 @@ class Config:
         return merged
 
     @classmethod
-    def load(cls, config_path: Optional[Path] = None) -> 'Config':
+    def load(cls, config_path=None):
         """
         从YAML文件加载配置
 
@@ -185,6 +243,7 @@ class Config:
         Returns:
             Config: 配置对象
         """
+        from pathlib import Path
         if config_path is None:
             config_path = cls.get_config_file()
 
@@ -196,11 +255,17 @@ class Config:
                 data = cls._load_yaml_dict(template_path)
                 config = cls.from_dict(data or {})
                 config.save(config_path)
+                import sys
+                if 'yaml' in sys.modules:
+                    del sys.modules['yaml']
                 return config
 
             logger.info(f"配置文件不存在，创建默认配置: {config_path}")
             config = cls()
             config.save(config_path)
+            import sys
+            if 'yaml' in sys.modules:
+                del sys.modules['yaml']
             return config
 
         try:
@@ -225,17 +290,28 @@ class Config:
                         logger.info(f"已使用模板补全配置并保存: {config_path}")
                     else:
                         logger.info(f"已加载配置文件: {config_path}")
+                    import sys
+                    if 'yaml' in sys.modules:
+                        del sys.modules['yaml']
                     return config
 
             config = cls.from_dict(data)
             logger.info(f"已加载配置文件: {config_path}")
+            # 释放 yaml 模块以节省内存（后续 save() 会重新导入）
+            import sys
+            if 'yaml' in sys.modules:
+                del sys.modules['yaml']
             return config
 
         except Exception as e:
             logger.error(f"加载配置文件失败: {e}，使用默认配置")
+            # 即使失败也尝试释放 yaml
+            import sys
+            if 'yaml' in sys.modules:
+                del sys.modules['yaml']
             return cls()
 
-    def save(self, config_path: Optional[Path] = None) -> bool:
+    def save(self, config_path=None) -> bool:
         """
         保存配置到YAML文件
 
@@ -245,6 +321,7 @@ class Config:
         Returns:
             bool: 是否成功
         """
+        from pathlib import Path
         if config_path is None:
             config_path = self.get_config_file()
 
@@ -410,7 +487,7 @@ class Config:
 
         return config
 
-    def validate(self) -> tuple[bool, list[str]]:
+    def validate(self):
         """
         验证配置
 
