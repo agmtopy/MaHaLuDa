@@ -4,7 +4,7 @@ from __future__ import annotations
 from src.utils.mini_logger import logger
 
 
-def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB", retention: str = "7 days"):
+def setup_logger(log_dir: str, log_level: str = "INFO", rotation: str = "10 MB", retention: str = "7 days"):
     """
     配置日志系统
 
@@ -14,8 +14,8 @@ def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB"
         rotation: 日志轮转大小
         retention: 日志保留时间
     """
+    import os
     import sys
-    from pathlib import Path
     # 移除默认处理器
     logger.remove()
 
@@ -28,9 +28,9 @@ def setup_logger(log_dir: Path, log_level: str = "INFO", rotation: str = "10 MB"
         )
 
     # 添加文件输出
-    log_dir.mkdir(parents=True, exist_ok=True)
+    os.makedirs(log_dir, exist_ok=True)
     logger.add(
-        log_dir / "mahaluda.log",
+        os.path.join(log_dir, "mahaluda.log"),
         level=log_level,
         format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
         rotation=rotation,

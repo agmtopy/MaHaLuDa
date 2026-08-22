@@ -321,10 +321,9 @@ class HeadlessMaHaLuDa:
 def main() -> int:
     import argparse
     import sys
-    from pathlib import Path
 
     parser = argparse.ArgumentParser(description="MaHaLuDa 无GUI截图工具")
-    parser.add_argument("--config", "-c", type=Path, help="配置文件路径")
+    parser.add_argument("--config", "-c", type=str, help="配置文件路径")
     args = parser.parse_args()
     return HeadlessMaHaLuDa(config_path=args.config).start()
 

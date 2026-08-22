@@ -162,12 +162,14 @@ class Config:
     @classmethod
     def get_config_file(cls):
         """获取配置文件路径"""
-        return cls.get_config_dir() / "config.yaml"
+        import os
+        return os.path.join(cls.get_config_dir(), "config.yaml")
 
     @classmethod
     def get_log_dir(cls):
         """获取日志目录"""
-        return cls.get_config_dir() / "logs"
+        import os
+        return os.path.join(cls.get_config_dir(), "logs")
 
     @classmethod
     def get_template_config_file(cls):
@@ -178,22 +180,22 @@ class Config:
         1) 打包后：exe 同级的 config/config.yaml
         2) 源码运行：项目根目录的 config/config.yaml
         """
+        import os
         import sys
-        from pathlib import Path
         # PyInstaller one-dir/one-file：sys.executable 指向 exe
-        exe_dir = Path(sys.executable).resolve().parent
+        exe_dir = os.path.dirname(os.path.realpath(sys.executable))
         for candidate in (
-            exe_dir / "config" / "config.yaml",
-            exe_dir / "_internal" / "config" / "config.yaml",
+            os.path.join(exe_dir, "config", "config.yaml"),
+            os.path.join(exe_dir, "_internal", "config", "config.yaml"),
         ):
-            if candidate.exists():
+            if os.path.exists(candidate):
                 return candidate
 
         # 源码运行：.../src/core/config_manager.py -> 项目根目录在 parents[2]
         try:
-            repo_root = Path(__file__).resolve().parents[2]
-            candidate = repo_root / "config" / "config.yaml"
-            if candidate.exists():
+            repo_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            candidate = os.path.join(repo_root, "config", "config.yaml")
+            if os.path.exists(candidate):
                 return candidate
         except Exception:
             pass
@@ -203,7 +205,6 @@ class Config:
     @classmethod
     def _load_yaml_dict(cls, path):
         import yaml
-        from pathlib import Path
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
@@ -243,12 +244,12 @@ class Config:
         Returns:
             Config: 配置对象
         """
-        from pathlib import Path
+        import os
         if config_path is None:
             config_path = cls.get_config_file()
 
         # 如果配置文件不存在，创建默认配置
-        if not config_path.exists():
+        if not os.path.exists(str(config_path)):
             template_path = cls.get_template_config_file()
             if template_path:
                 logger.info(f"配置文件不存在，使用模板创建: {config_path} (模板: {template_path})")
@@ -321,13 +322,13 @@ class Config:
         Returns:
             bool: 是否成功
         """
-        from pathlib import Path
+        import os
         if config_path is None:
             config_path = self.get_config_file()
 
         try:
             # 确保目录存在
-            config_path.parent.mkdir(parents=True, exist_ok=True)
+            os.makedirs(os.path.dirname(str(config_path)), exist_ok=True)
 
             # 转换为字典
             data = self.to_dict()
@@ -494,7 +495,7 @@ class Config:
         Returns:
             tuple[bool, list[str]]: (是否有效, 错误消息列表)
         """
-        from pathlib import Path
+        import os
         errors = []
 
         # 检查必填字段
@@ -509,10 +510,10 @@ class Config:
 
         # 检查仓库路径是否存在
         if self.git.repo_path:
-            repo_path = Path(self.git.repo_path)
-            if not repo_path.exists():
+            repo_path = self.git.repo_path
+            if not os.path.exists(repo_path):
                 errors.append(f"Git仓库路径不存在: {self.git.repo_path}")
-            elif not (repo_path / '.git').exists():
+            elif not os.path.exists(os.path.join(repo_path, '.git')):
                 errors.append(f"路径不是Git仓库: {self.git.repo_path}")
 
         # 检查时间戳格式

@@ -116,7 +116,7 @@ class _StreamHandler(_Handler):
 class _FileHandler(_Handler):
     """Write to a file with optional size-based rotation."""
 
-    def __init__(self, file_path: Path, level: int, fmt_template: str,
+    def __init__(self, file_path: str, level: int, fmt_template: str,
                  max_bytes: int = 10 * 1024 * 1024, backup_count: int = 5,
                  encoding: str = "utf-8"):
         super().__init__(file_path, level, fmt_template)
@@ -128,8 +128,9 @@ class _FileHandler(_Handler):
         self._file = None
 
     def _ensure_open(self):
+        import os
         if self._file is None:
-            self.file_path.parent.mkdir(parents=True, exist_ok=True)
+            os.makedirs(os.path.dirname(self.file_path), exist_ok=True)
             self._file = open(self.file_path, "a", encoding=self.encoding)
 
     def _write(self, msg: str) -> None:
@@ -194,9 +195,8 @@ class _Logger:
         fmt_template = _convert_format(format)
 
         with self._lock:
-            from pathlib import Path
-            if isinstance(sink, (str, Path)):
-                file_path = Path(sink)
+            if isinstance(sink, str):
+                file_path = sink
                 max_bytes = self._parse_size(rotation) if rotation else 10 * 1024 * 1024
                 backup_count = 5
                 handler: _Handler = _FileHandler(
