@@ -9,14 +9,6 @@
 
 from __future__ import annotations
 
-import argparse
-import os
-import sys
-import time
-import threading
-from pathlib import Path
-from typing import Optional
-
 from src.utils.light_logger import logger
 
 from src.core.config_manager import Config
@@ -48,6 +40,8 @@ TRAY_ICON_LENS_X_END = 46
 
 def _grab_clipboard_image(timeout_s: float, poll_interval_s: float = CLIPBOARD_POLL_INTERVAL_S) -> Optional[Image.Image]:
     from PIL import Image, ImageGrab
+    from pathlib import Path
+    import time
     deadline = time.time() + timeout_s
     consecutive_failures = 0
     while time.time() < deadline:
@@ -96,6 +90,11 @@ def _build_tray_image() -> Image.Image:
 
 class HeadlessMaHaLuDa:
     def __init__(self, config_path: Optional[Path] = None) -> None:
+        import threading
+        from src.core.config_manager import Config
+        from src.core.hotkey_manager import HotkeyManager
+        from src.utils.logger import setup_logger
+
         self.config = Config.load(config_path)
 
         setup_logger(
@@ -113,6 +112,7 @@ class HeadlessMaHaLuDa:
         self._tray_icon = None
 
     def start(self) -> int:
+        import time
         valid, errors = self.config.validate()
         if not valid:
             logger.error("配置验证失败:\n" + "\n".join(f"- {e}" for e in errors))
@@ -153,6 +153,10 @@ class HeadlessMaHaLuDa:
             self._run_lock.release()
 
     def _maybe_start_tray(self) -> None:
+        import os
+        import sys
+        import threading
+
         if not self.config.ui.minimize_to_tray:
             return
 
@@ -167,6 +171,7 @@ class HeadlessMaHaLuDa:
 
         def _on_tray_open_config(_icon, _item):
             try:
+                from src.core.config_manager import Config
                 config_path = Config.get_config_file()
                 # 跨平台打开文件
                 if sys.platform == "win32":
@@ -241,6 +246,10 @@ class HeadlessMaHaLuDa:
             from src.core.git_operations import GitOperations
             from src.core.image_processor import ImageProcessor
             from src.core.link_generator import LinkGenerator
+            from src.utils.clipboard import copy_to_clipboard
+            from src.utils.naming import ensure_unique_filename, generate_filename, get_full_path
+            from src.utils.dialogs import confirm_yes_no, confirm_yes_no_cancel
+            from src.utils.file_utils import format_file_size, safe_delete
 
             try:
                 # 确认点1：截图后确认
@@ -318,6 +327,10 @@ class HeadlessMaHaLuDa:
 
 
 def main() -> int:
+    import argparse
+    import sys
+    from pathlib import Path
+
     parser = argparse.ArgumentParser(description="MaHaLuDa 无GUI截图工具")
     parser.add_argument("--config", "-c", type=Path, help="配置文件路径")
     args = parser.parse_args()
@@ -325,5 +338,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    import sys
     sys.exit(main())
 

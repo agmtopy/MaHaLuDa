@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
-import os
-import sys
-import time
-from pathlib import Path
-from typing import Optional, TextIO
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from typing import Optional, TextIO
 
 
 # loguru 格式占位符 -> logging 格式占位符 映射
@@ -102,7 +102,9 @@ class _LoggerWrapper:
         log_format = _convert_format(format)
         formatter = logging.Formatter(log_format)
 
-        if isinstance(sink, str) or isinstance(sink, Path):
+        from pathlib import Path
+
+        if isinstance(sink, (str, Path)):
             # 文件输出
             file_path = Path(sink)
             file_path.parent.mkdir(parents=True, exist_ok=True)
